@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amazon from Meesho - Online Store</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+      }
+      .navbar-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      .navbar-brand {
+        font-weight: 700;
+        font-size: 24px;
+        color: white !important;
+      }
+      .cart-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: #ff4757;
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .cart-icon {
+        position: relative;
+        cursor: pointer;
+        color: white;
+        font-size: 24px;
+      }
+      .user-menu {
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 20px;
+        text-align: center;
+      }
+      .hero h1 {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+      .hero p {
+        font-size: 18px;
+        margin-bottom: 30px;
+      }
+      .products-section {
+        padding: 40px 20px;
+      }
+      .section-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 30px;
+        text-align: center;
+        color: #333;
+      }
+      .product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      }
+      .product-image {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        background: #f0f0f0;
+      }
+      .product-body {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .product-name {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+      }
+      .product-desc {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 12px;
+        flex: 1;
+      }
+      .product-price {
+        font-size: 24px;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 15px;
+      }
+      .btn-add-cart {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+      }
+      .btn-add-cart:hover {
+        background: #764ba2;
+        transform: scale(1.02);
+      }
+      .cart-sidebar {
+        position: fixed;
+        right: -400px;
+        top: 0;
+        width: 400px;
+        height: 100vh;
+        background: white;
+        box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+        transition: right 0.3s ease;
+        z-index: 1000;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      .cart-sidebar.active {
+        right: 0;
+      }
+      .cart-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        font-size: 20px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cart-close {
+        cursor: pointer;
+        font-size: 24px;
+        background: none;
+        border: none;
+        color: white;
+      }
+      .cart-items {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+      }
+      .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .cart-item-info {
+        flex: 1;
+      }
+      .cart-item-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+      }
+      .cart-item-price {
+        color: #667eea;
+        font-weight: 600;
+      }
+      .cart-item-qty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qty-btn {
+        width: 28px;
+        height: 28px;
+        border: 1px solid #ddd;
+        background: white;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+      .qty-btn:hover {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+      }
+      .cart-item-remove {
+        background: #ff4757;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        margin-left: 10px;
+      }
+      .cart-empty {
+        text-align: center;
+        padding: 40px 20px;
+        color: #999;
+      }
+      .cart-footer {
+        padding: 20px;
+        border-top: 2px solid #eee;
+        background: #f9f9f9;
+      }
+      .cart-total {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .btn-checkout {
+        width: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .btn-checkout:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+      .btn-checkout:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        z-index: 999;
+      }
+      .overlay.active {
+        display: block;
+      }
+      .modal-custom {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        z-index: 1001;
+        min-width: 400px;
+        text-align: center;
+        display: none;
+      }
+      .modal-custom.active {
+        display: block;
+      }
+      .modal-custom h3 {
+        color: #667eea;
+        margin-bottom: 15px;
+        font-size: 24px;
+      }
+      .modal-custom p {
+        color: #666;
+        margin-bottom: 20px;
+      }
+      .modal-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .modal-buttons button {
+        padding: 10px 25px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+      .btn-confirm {
+        background: #667eea;
+        color: white;
+      }
+      .btn-confirm:hover {
+        background: #764ba2;
+      }
+      .btn-cancel {
+        background: #eee;
+        color: #333;
+      }
+      .btn-cancel:hover {
+        background: #ddd;
+      }
+      .btn-outline-primary {
+        color: #667eea;
+        border-color: #667eea;
+        padding: 8px 16px;
+        margin: 5px;
+        transition: all 0.3s;
+      }
+      .btn-outline-primary:hover {
+        background: #667eea;
+        color: white;
+      }
+      .btn-outline-primary.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+      }
+      @media (max-width: 768px) {
+        .cart-sidebar {
+          width: 100%;
+          right: -100%;
+        }
+        .hero h1 {
+          font-size: 32px;
+        }
+        .modal-custom {
+          min-width: 90vw;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+      <div class="container-fluid px-4">
+        <a class="navbar-brand" href="#"
+          ><i class="bi bi-shop"></i> Amazon from Meesho</a
+        >
+        <div class="d-flex align-items-center gap-3">
+          <div class="cart-icon" onclick="toggleCart()">
+            <i class="bi bi-bag-fill"></i>
+            <span class="cart-badge" id="cartCount">0</span>
+          </div>
+          <div class="user-menu dropdown">
+            <span
+              class="dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="bi bi-person-circle"></i>
+              <span id="navUsername">User</span>
+            </span>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item" href="profile.html">My Profile</a>
+              </li>
+              <li><a class="dropdown-item" href="orders.html">Orders</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item text-danger" href="#" onclick="logout()"
+                  >Logout</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+      <h1>Welcome to Amazon from Meesho</h1>
+      <p>Discover amazing products at unbeatable prices</p>
+    </div>
+
+    <!-- Products Section -->
+    <div class="container-fluid">
+      <div class="products-section">
+        <h2 class="section-title">Featured Products</h2>
+
+        <!-- Category Filter -->
+        <div style="text-align: center; margin-bottom: 30px">
+          <button
+            class="btn btn-sm btn-outline-primary"
+            onclick="filterByCategory('All')"
+            id="catAll"
+          >
+            All Products
+          </button>
+          <button
+            class="btn btn-sm btn-outline-primary"
+            onclick="filterByCategory('Fashion')"
+            id="catFashion"
+          >
+            👗 Fashion
+          </button>
+          <button
+            class="btn btn-sm btn-outline-primary"
+            onclick="filterByCategory('Electronics')"
+            id="catElectronics"
+          >
+            💻 Electronics
+          </button>
+          <button
+            class="btn btn-sm btn-outline-primary"
+            onclick="filterByCategory('Groceries')"
+            id="catGroceries"
+          >
+            🛒 Groceries
+          </button>
+        </div>
+
+        <div class="row g-4" id="productsContainer">
+          <!-- Products will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-header">
+        <span>Shopping Cart</span>
+        <button class="cart-close" onclick="toggleCart()">×</button>
+      </div>
+      <div class="cart-items" id="cartItemsContainer">
+        <div class="cart-empty">Your cart is empty</div>
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>Subtotal:</span>
+          <span id="cartTotal">$0.00</span>
+        </div>
+        <button
+          class="btn-checkout"
+          id="checkoutBtn"
+          onclick="checkout()"
+          disabled
+        >
+          Proceed to Checkout
+        </button>
+      </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="overlay" id="checkoutOverlay" onclick="closeCheckout()"></div>
+    <div class="modal-custom" id="checkoutModal">
+      <h3>✓ Order Placed Successfully!</h3>
+      <p id="orderMessage">
+        Thank you for your purchase. Your order has been confirmed.
+      </p>
+      <div class="modal-buttons">
+        <button class="btn-confirm" onclick="closeCheckout(); toggleCart()">
+          Back to Shopping
+        </button>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      let products = [];
+      let filteredProducts = [];
+      let currentFilter = "All";
+
+      // Default products
+      const defaultProducts = [
+        {
+          id: 1,
+          name: "Wireless Headphones",
+          category: "Electronics",
+          price: 79.99,
+          image:
+            "https://images.pexels.com/photos/3587478/pexels-photo-3587478.jpeg?auto=compress&cs=tinysrgb&w=400",
+          description: "Premium noise-cancelling headphones",
+        },
+        {
+          id: 2,
+          name: "Smart Watch",
+          category: "Electronics",
+          price: 199.99,
+          image:
+            "https://images.pexels.com/photos/437037/pexels-photo-437037.jpeg?auto=compress&cs=tinysrgb&w=400",
+          description: "Advanced fitness tracking smartwatch",
+        },
+        {
+          id: 3,
+          name: "Cotton T-Shirt",
+          category: "Fashion",
+          price: 29.99,
+          image:
+            "https://images.pexels.com/photos/3622622/pexels-photo-3622622.jpeg?auto=compress&cs=tinysrgb&w=400",
+          description: "Comfortable cotton t-shirt",
+        },
+        {
+          id: 4,
+          name: "Classic Blue Jeans",
+          category: "Fashion",
+          price: 49.99,
+          image:
+            "https://images.pexels.com/photos/7243122/pexels-photo-7243122.jpeg",
+          description: "Classic blue denim jeans",
+        },
+        {
+          id: 5,
+          name: "Organic Rice",
+          category: "Groceries",
+          price: 12.99,
+          image:
+            "https://images.pexels.com/photos/8108170/pexels-photo-8108170.jpeg",
+          description: "Premium organic long-grain rice",
+        },
+        {
+          id: 6,
+          name: "Laptop",
+          category: "Electronics",
+          price: 899.99,
+          image:
+            "https://images.pexels.com/photos/18105/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=400",
+          description: "High-performance laptop for work and play.",
+        },
+        {
+          id: 7,
+          name: "Running Shoes",
+          category: "Fashion",
+          price: 89.99,
+          image:
+            "https://images.pexels.com/photos/28645957/pexels-photo-28645957.jpeg",
+          description: "Lightweight and comfortable running shoes.",
+        },
+        {
+          id: 8,
+          name: "Organic Apples",
+          category: "Groceries",
+          price: 5.99,
+          image:
+            "https://images.pexels.com/photos/102104/pexels-photo-102104.jpeg",
+          description: "Fresh, crisp organic apples.",
+        },
+        {
+          id: 9,
+          name: "Smartphone",
+          category: "Electronics",
+          price: 699.99,
+          image:
+            "https://images.pexels.com/photos/699122/pexels-photo-699122.jpeg?auto=compress&cs=tinysrgb&w=400",
+          description: "Latest model smartphone with a great camera.",
+        },
+        {
+          id: 10,
+          name: "Winter Jacket",
+          category: "Fashion",
+          price: 149.99,
+          image:
+            "https://images.pexels.com/photos/54203/pexels-photo-54203.jpeg",
+          description: "Warm and stylish winter jacket.",
+        },
+        {
+          id: 11,
+          name: "Organic Milk",
+          category: "Groceries",
+          price: 4.49,
+          image:
+            "https://images.unsplash.com/photo-1550583724-b2692b85b150?fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=60&w=3000",
+          description: "Fresh organic whole milk.",
+        },
+        {
+          id: 12,
+          name: "Tablet",
+          category: "Electronics",
+          price: 449.99,
+          image:
+            "https://images.pexels.com/photos/1334597/pexels-photo-1334597.jpeg",
+          description: "High-resolution tablet for productivity.",
+        },
+        {
+          id: 13,
+          name: "Summer Dress",
+          category: "Fashion",
+          price: 59.99,
+          image:
+            "https://images.pexels.com/photos/5128673/pexels-photo-5128673.jpeg",
+          description: "Light and comfortable summer dress.",
+        },
+        {
+          id: 14,
+          name: "Vegetables Bundle",
+          category: "Groceries",
+          price: 8.99,
+          image:
+            "https://images.pexels.com/photos/128402/pexels-photo-128402.jpeg",
+          description: "Fresh organic vegetables bundle.",
+        },
+        {
+          id: 15,
+          name: "Camera",
+          category: "Electronics",
+          price: 599.99,
+          image:
+            "https://images.pexels.com/photos/1983037/pexels-photo-1983037.jpeg",
+          description: "Professional quality digital camera.",
+        },
+        {
+          id: 16,
+          name: "Sports Shorts",
+          category: "Fashion",
+          price: 34.99,
+          image:
+            "https://images.pexels.com/photos/8084766/pexels-photo-8084766.jpeg",
+          description: "Breathable sports shorts for active wear.",
+        },
+      ];
+
+      let cart = [];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        checkAuth();
+        initializeProducts();
+        loadCart();
+        document.getElementById("catAll").classList.add("active");
+      });
+
+      function initializeProducts() {
+        // Load products from admin panel
+        const adminProducts = localStorage.getItem("adminProducts");
+        if (adminProducts) {
+          products = JSON.parse(adminProducts);
+        } else {
+          products = defaultProducts;
+        }
+        displayProducts();
+      }
+
+      function filterByCategory(category) {
+        currentFilter = category;
+
+        // Update active button
+        document.querySelectorAll('[id^="cat"]').forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        document.getElementById("cat" + category).classList.add("active");
+
+        displayProducts();
+      }
+
+      function displayProducts() {
+        // Filter products
+        if (currentFilter === "All") {
+          filteredProducts = products;
+        } else {
+          filteredProducts = products.filter(
+            (p) => p.category === currentFilter
+          );
+        }
+
+        const container = document.getElementById("productsContainer");
+        if (filteredProducts.length === 0) {
+          container.innerHTML =
+            '<div class="col-12" style="text-align: center; padding: 40px; color: #999;"><p>No products found in this category</p></div>';
+          return;
+        }
+
+        container.innerHTML = filteredProducts
+          .map(
+            (product) => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="product-card">
+                        <img src="${product.image}" alt="${
+              product.name
+            }" class="product-image" onerror="this.src='https://via.placeholder.com/400x300?text=${
+              product.name
+            }'">
+                        <div class="product-body">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-desc">${
+                              product.description
+                            }</div>
+                            <div class="product-price">$${product.price.toFixed(
+                              2
+                            )}</div>
+                            <button class="btn-add-cart" onclick="addToCart(${
+                              product.id
+                            })">
+                                <i class="bi bi-bag-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      function checkAuth() {
+        const currentUser = localStorage.getItem("currentUser");
+        if (!currentUser) {
+          window.location.href = "index.html";
+          return;
+        }
+        const user = JSON.parse(currentUser);
+        document.getElementById("navUsername").textContent =
+          user.username || "User";
+      }
+
+      function addToCart(productId) {
+        const product = products.find((p) => p.id === productId);
+        const existingItem = cart.find((item) => item.id === productId);
+
+        if (existingItem) {
+          existingItem.qty++;
+        } else {
+          cart.push({ ...product, qty: 1 });
+        }
+
+        saveCart();
+        updateCartUI();
+      }
+
+      function removeFromCart(productId) {
+        cart = cart.filter((item) => item.id !== productId);
+        saveCart();
+        updateCartUI();
+      }
+
+      function updateQty(productId, change) {
+        const item = cart.find((p) => p.id === productId);
+        if (item) {
+          item.qty += change;
+          if (item.qty <= 0) {
+            removeFromCart(productId);
+          } else {
+            saveCart();
+            updateCartUI();
+          }
+        }
+      }
+
+      function updateCartUI() {
+        const container = document.getElementById("cartItemsContainer");
+        const total = cart.reduce(
+          (sum, item) => sum + item.price * item.qty,
+          0
+        );
+
+        if (cart.length === 0) {
+          container.innerHTML =
+            '<div class="cart-empty">Your cart is empty</div>';
+          document.getElementById("cartTotal").textContent = "$0.00";
+          document.getElementById("checkoutBtn").disabled = true;
+        } else {
+          container.innerHTML = cart
+            .map(
+              (item) => `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">$${item.price.toFixed(
+                              2
+                            )} x ${item.qty}</div>
+                        </div>
+                        <div class="cart-item-qty">
+                            <button class="qty-btn" onclick="updateQty(${
+                              item.id
+                            }, -1)">−</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="updateQty(${
+                              item.id
+                            }, 1)">+</button>
+                            <button class="cart-item-remove" onclick="removeFromCart(${
+                              item.id
+                            })">Remove</button>
+                        </div>
+                    </div>
+                `
+            )
+            .join("");
+          document.getElementById("cartTotal").textContent =
+            "$" + total.toFixed(2);
+          document.getElementById("checkoutBtn").disabled = false;
+        }
+
+        document.getElementById("cartCount").textContent = cart.reduce(
+          (sum, item) => sum + item.qty,
+          0
+        );
+      }
+
+      function toggleCart() {
+        document.getElementById("cartSidebar").classList.toggle("active");
+        document.getElementById("overlay").classList.toggle("active");
+      }
+
+      function checkout() {
+        if (cart.length === 0) return;
+        const total = cart.reduce(
+          (sum, item) => sum + item.price * item.qty,
+          0
+        );
+
+        // Save order to user's order history
+        const userEmail = getCurrentUserEmail();
+        const ordersData = localStorage.getItem(`orders_${userEmail}`);
+        const orders = ordersData ? JSON.parse(ordersData) : [];
+
+        const newOrder = {
+          id: "ORD-" + Date.now(),
+          date: new Date().toISOString(),
+          items: cart.map((item) => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: item.qty,
+          })),
+          total: total,
+          status: "completed",
+        };
+
+        orders.push(newOrder);
+        localStorage.setItem(`orders_${userEmail}`, JSON.stringify(orders));
+
+        document.getElementById(
+          "orderMessage"
+        ).innerHTML = `Thank you for your purchase!<br><strong>Total: $${total.toFixed(
+          2
+        )}</strong><br>Your order will be delivered soon.`;
+        document.getElementById("checkoutModal").classList.add("active");
+        document.getElementById("checkoutOverlay").classList.add("active");
+        cart = [];
+        saveCart();
+        updateCartUI();
+      }
+
+      function closeCheckout() {
+        document.getElementById("checkoutModal").classList.remove("active");
+        document.getElementById("checkoutOverlay").classList.remove("active");
+      }
+
+      function logout() {
+        localStorage.removeItem("currentUser");
+        // Clear the in-memory cart and update the UI before redirecting.
+        cart = [];
+        updateCartUI();
+        window.location.href = "index.html";
+      }
+
+      function getCurrentUserEmail() {
+        const currentUser = localStorage.getItem("currentUser");
+        return currentUser ? JSON.parse(currentUser).email : "guest";
+      }
+
+      function saveCart() {
+        const userEmail = getCurrentUserEmail();
+        localStorage.setItem(`cart_${userEmail}`, JSON.stringify(cart));
+      }
+
+      function loadCart() {
+        const userEmail = getCurrentUserEmail();
+        const saved = localStorage.getItem(`cart_${userEmail}`);
+        if (saved) {
+          cart = JSON.parse(saved);
+        } else {
+          cart = [];
+        }
+        updateCartUI();
+      }
+    </script>
+  </body>
+</html>
